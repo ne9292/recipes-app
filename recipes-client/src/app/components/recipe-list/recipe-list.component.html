@@ -1,0 +1,129 @@
+<div class="page" dir="rtl">
+  <header class="navbar">
+    <h1>מתכונים</h1>
+    <div class="navbar-actions">
+      @if (authService.isAdmin()) {
+        <button class="btn-admin" (click)="router.navigate(['/admin'])">ניהול</button>
+      }
+      @if (authService.isUploader()) {
+        <button class="btn-add" (click)="goToAddRecipe()">+ הוסף מתכון</button>
+      }
+      <button class="btn-logout" (click)="logout()">התנתק</button>
+    </div>
+  </header>
+
+  @if (promotionMessage) {
+    <div class="promotion-banner success" (click)="promotionMessage = ''">{{ promotionMessage }} ✕</div>
+  }
+  @if (promotionError) {
+    <div class="promotion-banner error" (click)="promotionError = ''">{{ promotionError }} ✕</div>
+  }
+
+  <div class="toolbar">
+    <div class="search-bar">
+      <input
+        type="text"
+        [(ngModel)]="searchIngredients"
+        placeholder="חפש לפי רכיבים (מופרדים בפסיק)"
+        (keyup.enter)="search()"
+      />
+      <button (click)="search()">חפש</button>
+      @if (searchIngredients) {
+        <button class="btn-clear" (click)="clearSearch()">נקה</button>
+      }
+    </div>
+
+    <div class="sort-bar">
+      <label>מיין לפי:</label>
+      <select [(ngModel)]="sortBy" (change)="loadRecipes()">
+        <option value="">ברירת מחדל</option>
+        <option value="time">זמן הכנה</option>
+      </select>
+    </div>
+
+    @if (authService.isReader()) {
+      <button class="btn-promote" (click)="requestPromotion()">בקש הרשאת העלאה</button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="loading">טוען...</div>
+  }
+
+  @if (!loading && recipes.length === 0) {
+    <div class="empty">לא נמצאו מתכונים</div>
+  }
+
+  <div class="grid">
+    @for (recipe of recipes; track recipe.id) {
+      <div class="card" (click)="openRecipe(recipe)">
+        @if (recipe.all_image_paths.length) {
+          <img [src]="apiUrl + recipe.all_image_paths[0]" [alt]="recipe.title"
+               (error)="$any($event.target).style.display='none'" />
+        }
+        <div class="card-body">
+          <h3>{{ recipe.title }}</h3>
+          <span class="badge">{{ recipe.type }}</span>
+          @if (recipe.prep_time) {
+            <span class="badge time">{{ recipe.prep_time }} דק'</span>
+          }
+          @if (recipe.match_ratio !== undefined) {
+            <span class="badge match">התאמה {{ (recipe.match_ratio * 100) | number:'1.0-0' }}%</span>
+          }
+          <p class="instructions">{{ recipe.instructions }}</p>
+          @if (recipe.matched_ingredients?.length) {
+            <p class="matched">רכיבים שנמצאו: {{ recipe.matched_ingredients!.join(', ') }}</p>
+          }
+          @if (authService.isAdmin()) {
+            <button class="btn-delete" (click)="$event.stopPropagation(); deleteRecipe(recipe.id)">מחק</button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (selectedRecipe) {
+  <div class="modal-overlay" (click)="closeRecipe()">
+    <div class="modal" dir="rtl" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeRecipe()">✕</button>
+
+      @if (selectedRecipe.all_image_paths.length) {
+        <div class="modal-gallery">
+          <img [src]="apiUrl + selectedRecipe.all_image_paths[selectedImageIndex]" [alt]="selectedRecipe.title"
+             (error)="$any($event.target).style.display='none'" />
+          @if (selectedRecipe.all_image_paths.length > 1) {
+            <div class="gallery-nav">
+              <button (click)="prevImage()">&#8249;</button>
+              <span>{{ selectedImageIndex + 1 }} / {{ selectedRecipe.all_image_paths.length }}</span>
+              <button (click)="nextImage()">&#8250;</button>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="modal-body">
+        <h2>{{ selectedRecipe.title }}</h2>
+        <div class="modal-badges">
+          <span class="badge">{{ selectedRecipe.type }}</span>
+          @if (selectedRecipe.prep_time) {
+            <span class="badge time">{{ selectedRecipe.prep_time }} דק'</span>
+          }
+        </div>
+        @if (selectedRecipe.ingredients?.length) {
+          <h4>רכיבים</h4>
+          <ul class="modal-ingredients">
+            @for (ing of selectedRecipe.ingredients; track $index) {
+              <li>{{ ing.product }} — {{ ing.amount }} {{ ing.unit }}</li>
+            }
+          </ul>
+        }
+        <h4>הוראות הכנה</h4>
+        <p class="modal-instructions">{{ selectedRecipe.instructions }}</p>
+        @if (authService.isAdmin()) {
+          <button class="btn-delete" (click)="deleteRecipe(selectedRecipe.id)">מחק מתכון</button>
+        }
+      </div>
+    </div>
+  </div>
+}

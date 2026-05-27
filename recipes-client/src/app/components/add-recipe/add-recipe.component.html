@@ -1,0 +1,66 @@
+<div class="page" dir="rtl">
+  <header class="navbar">
+    <h1>הוספת מתכון</h1>
+    <button class="btn-back" (click)="cancel()">חזור</button>
+  </header>
+
+  <div class="form-container">
+    @if (error) {
+      <div class="error-msg">{{ error }}</div>
+    }
+
+    <div class="form-group">
+      <label>כותרת *</label>
+      <input type="text" [(ngModel)]="title" placeholder="שם המתכון" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>סוג *</label>
+        <select [(ngModel)]="type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-group">
+        <label>זמן הכנה (דקות)</label>
+        <input type="number" [(ngModel)]="prepTime" placeholder="לדוגמה: 30" min="1" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>הוראות הכנה *</label>
+      <textarea [(ngModel)]="instructions" rows="5" placeholder="תאר את שלבי ההכנה..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>רכיבים</label>
+      <div class="ingredients-list">
+        @for (ing of ingredients; track $index) {
+          <div class="ingredient-row">
+            <input type="text" [(ngModel)]="ing.product" placeholder="מוצר" class="ing-product" />
+            <input type="number" [(ngModel)]="ing.amount" placeholder="כמות" class="ing-amount" min="0" />
+            <input type="text" [(ngModel)]="ing.unit" placeholder="יחידה" class="ing-unit" />
+            @if (ingredients.length > 1) {
+              <button class="btn-remove" (click)="removeIngredient($index)">✕</button>
+            }
+          </div>
+        }
+      </div>
+      <button class="btn-add-ing" (click)="addIngredient()">+ הוסף רכיב</button>
+    </div>
+
+    <div class="form-group">
+      <label>תמונה *</label>
+      <input type="file" accept="image/*" (change)="onFileChange($event)" />
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" (click)="cancel()">ביטול</button>
+      <button class="btn-submit" (click)="submit()" [disabled]="loading">
+        {{ loading ? 'שומר...' : 'שמור מתכון' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,106 @@
+.page { min-height: 100vh; background: #f5f5f5; }
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #4a90e2;
+  color: white;
+  padding: 0.75rem 1.5rem;
+}
+
+.navbar h1 { margin: 0; font-size: 1.4rem; }
+
+.btn-back {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.5);
+  padding: 0.4rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.banner {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.content {
+  max-width: 800px;
+  margin: 2rem auto;
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+}
+
+.content h2 { margin: 0 0 1.25rem; font-size: 1.15rem; color: #333; }
+
+.loading, .empty { text-align: center; padding: 2rem; color: #888; }
+
+.error-msg {
+  background: #fdecea;
+  color: #c62828;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.error-msg button {
+  background: #c62828;
+  color: white;
+  border: none;
+  padding: 0.3rem 0.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  padding: 0.75rem 1rem;
+  text-align: right;
+  border-bottom: 1px solid #eee;
+  font-size: 0.95rem;
+}
+
+th { background: #f8f8f8; font-weight: 600; color: #555; }
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.role-admin { background: #fce4ec; color: #c62828; }
+.role-uploader { background: #e8f5e9; color: #2e7d32; }
+.role-reader { background: #e8f0fe; color: #1a73e8; }
+
+.btn-approve {
+  background: #4a90e2;
+  color: white;
+  border: none;
+  padding: 0.35rem 0.85rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-approve:hover { background: #3a7bd5; }
+
+.btn-approve.pending {
+  background: #f57c00;
+  font-weight: 600;
+}
+
+.approved { color: #2e7d32; font-size: 0.9rem; }

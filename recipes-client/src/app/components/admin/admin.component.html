@@ -1,0 +1,59 @@
+<div class="page" dir="rtl">
+  <header class="navbar">
+    <h1>פאנל ניהול</h1>
+    <button class="btn-back" (click)="goBack()">חזור</button>
+  </header>
+
+  @if (message) {
+    <div class="banner" (click)="message = ''">{{ message }} ✕</div>
+  }
+
+  <div class="content">
+    <h2>משתמשים</h2>
+
+    @if (error) {
+      <div class="error-msg">{{ error }} <button (click)="error=''; loadUsers()">נסה שוב</button></div>
+    }
+
+    @if (loading) {
+      <div class="loading">טוען...</div>
+    }
+
+    @if (!loading && users.length === 0) {
+      <div class="empty">אין משתמשים</div>
+    }
+
+    @if (!loading && users.length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th>מייל</th>
+            <th>תפקיד</th>
+            <th>פעולה</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+            <tr>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [class]="'role-' + user.role.toLowerCase()">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>
+                @if (user.pending_promotion) {
+                  <button class="btn-approve pending" (click)="approve(user.id)">⏳ ממתין לאישור — אשר</button>
+                } @else if (user.role.toLowerCase() === 'reader') {
+                  <button class="btn-approve" (click)="approve(user.id)">אשר כמעלה מתכונים</button>
+                } @else {
+                  <span class="approved">&#10003; מאושר</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
