@@ -1,0 +1,10 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-ink-soft);
+}
+.back-link:hover { color: var(--c-primary); }
+
+.image-preview { max-height: 220px; border-radius: var(--radius-sm); object-fit: cover; }

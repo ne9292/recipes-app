@@ -1,59 +1,93 @@
-<div class="page" dir="rtl">
-  <header class="navbar">
-    <h1>פאנל ניהול</h1>
-    <button class="btn-back" (click)="goBack()">חזור</button>
-  </header>
+<main class="container">
 
-  @if (message) {
-    <div class="banner" (click)="message = ''">{{ message }} ✕</div>
+  <div class="page-header">
+    <p class="eyebrow">ניהול הקהילה</p>
+    <h1 class="page-title">פאנל ניהול</h1>
+  </div>
+
+  <div class="admin-tabs">
+    <div class="tabs">
+      <button class="tab" [class.is-active]="activeTab() === 'users'" (click)="setTab('users')">
+        משתמשים
+        @if (pendingCount()) {
+          <span class="badge badge-warning">{{ pendingCount() }}</span>
+        }
+      </button>
+      <button class="tab" [class.is-active]="activeTab() === 'categories'" (click)="setTab('categories')">קטגוריות</button>
+      <button class="tab" [class.is-active]="activeTab() === 'recipes'" (click)="setTab('recipes')">מתכונים</button>
+    </div>
+  </div>
+
+  @if (message()) {
+    <div class="alert alert-success">
+      <span>{{ message() }}</span>
+      <button class="alert-close" (click)="message.set('')">✕</button>
+    </div>
   }
 
-  <div class="content">
-    <h2>משתמשים</h2>
+  <!-- ===== משתמשים ===== -->
+  @if (activeTab() === 'users') {
+    <section class="card">
+      @if (error()) {
+        <div class="alert alert-error">
+          <span>{{ error() }}</span>
+          <button class="btn btn-ghost btn-sm" (click)="loadUsers()">נסו שוב</button>
+        </div>
+      }
 
-    @if (error) {
-      <div class="error-msg">{{ error }} <button (click)="error=''; loadUsers()">נסה שוב</button></div>
-    }
+      @if (loading()) {
+        <div class="state"><div class="spinner"></div></div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>שם</th>
+                <th>מייל</th>
+                <th>תפקיד</th>
+                <th>הרשאת שיתוף</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of sortedUsers(); track user.id) {
+                <tr>
+                  <td>{{ user.username || '—' }}</td>
+                  <td class="cell-email">{{ user.email }}</td>
+                  <td>
+                    <span class="badge" [class.badge-primary]="user.role === 'admin'" [class.badge-success]="user.role === 'uploader'">
+                      {{ roleLabel(user.role) }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (user.pending_promotion) {
+                      <button class="btn btn-primary btn-sm" (click)="approve(user)">⏳ ממתין · אישור</button>
+                    } @else if (user.role === 'reader') {
+                      <button class="btn btn-outline btn-sm" (click)="approve(user)">מתן הרשאה</button>
+                    } @else {
+                      <span class="approved">✓ מורשה</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="state">אין משתמשים</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
 
-    @if (loading) {
-      <div class="loading">טוען...</div>
-    }
+  <!-- ===== קטגוריות ===== -->
+  @if (activeTab() === 'categories') {
+    <div class="tab-actions">
+      <a class="btn btn-primary" routerLink="/addCategory">+ קטגוריה חדשה</a>
+    </div>
+    <app-categories [adminMode]="true" />
+  }
 
-    @if (!loading && users.length === 0) {
-      <div class="empty">אין משתמשים</div>
-    }
-
-    @if (!loading && users.length > 0) {
-      <table>
-        <thead>
-          <tr>
-            <th>מייל</th>
-            <th>תפקיד</th>
-            <th>פעולה</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (user of users; track user.id) {
-            <tr>
-              <td>{{ user.email }}</td>
-              <td>
-                <span class="role-badge" [class]="'role-' + user.role.toLowerCase()">
-                  {{ user.role }}
-                </span>
-              </td>
-              <td>
-                @if (user.pending_promotion) {
-                  <button class="btn-approve pending" (click)="approve(user.id)">⏳ ממתין לאישור — אשר</button>
-                } @else if (user.role.toLowerCase() === 'reader') {
-                  <button class="btn-approve" (click)="approve(user.id)">אשר כמעלה מתכונים</button>
-                } @else {
-                  <span class="approved">&#10003; מאושר</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  </div>
-</div>
+  <!-- ===== מתכונים ===== -->
+  @if (activeTab() === 'recipes') {
+    <app-recipe-list />
+  }
+</main>

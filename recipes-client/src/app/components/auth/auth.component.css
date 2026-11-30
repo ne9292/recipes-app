@@ -1,0 +1,511 @@
+/* ============================================
+   Auth Component - Final Version
+   Structure based on: https://codepen.io/suez/pen/RpNXOR
+   contW=900 imgW=260 formW=640 switchAT=1.2s
+   ============================================ */
+
+   @import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;600;700&display=swap');
+
+   :host {
+     display: block;
+   }
+   
+   *, *::before, *::after {
+    box-sizing: border-box;
+  }
+   
+   /* ---------- Page background = the same food image, dark, behind the card ---------- */
+   .auth-page {
+    overflow-y: auto;        /* 🟢 חדש */
+     min-height: 100vh;
+     width: 100%;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     padding: 2rem;
+     font-family: 'Rubik', sans-serif;
+     direction: ltr; /* שומר על מיקומי ה-transform זהים למקור; הטקסט העברי עדיין מוצג נכון */
+   
+     background-image:
+       linear-gradient(rgba(8, 6, 5, 0.78), rgba(8, 6, 5, 0.88)),
+       url('/food-hero.jpg');
+     background-size: cover;
+     background-position: center;
+     background-attachment: fixed;
+   }
+   
+   .auth-page h2,
+   .auth-page p,
+   .auth-page label span,
+   .auth-page .error-msg,
+   .auth-page .success-msg {
+     direction: rtl;
+   }
+   
+   .cont {
+     overflow: hidden;
+     position: relative;
+     width: 900px;
+     max-width: 100%;
+     height: 550px;
+     margin: 0 auto;
+     background: #15100e;
+     border-radius: 14px;
+     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+   }
+   
+   /* ---------- Sign-in form (static, left side) ---------- */
+   .form {
+     position: relative;
+     width: 640px;
+     height: 100%;
+     padding: 0 50px;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     transition: transform 1.2s ease-in-out;
+   }
+   
+   .sign-in {
+     transition-timing-function: ease-out;
+   }
+   
+   .cont.s--signup .sign-in {
+     transition-timing-function: ease-in-out;
+     transition-duration: 1.2s;
+     transform: translate3d(640px, 0, 0);
+   }
+   
+   /* ---------- Sliding sub-container (image + sign-up form, move together) ---------- */
+   .sub-cont {
+     overflow: hidden;
+     position: absolute;
+     left: 640px;
+     top: 0;
+     width: 900px;
+     height: 100%;
+     padding-left: 260px;
+     background: #1f1813;
+     transition: transform 1.2s ease-in-out;
+   }
+   
+   .cont.s--signup .sub-cont {
+     transform: translate3d(-640px, 0, 0);
+   }
+   
+   /* ---------- Image panel (260px fixed window) ---------- */
+   .img {
+     overflow: hidden;
+     z-index: 2;
+     position: absolute;
+     left: 0;
+     top: 0;
+     width: 260px;
+     height: 100%;
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     padding: 0 1.25rem 5rem; 
+     /* padding: 0 1.25rem 1.75rem; */
+   }
+   
+   .img:before {
+     content: '';
+     position: absolute;
+     right: 0;
+     top: 0;
+     width: 900px;
+     height: 100%;
+     background-image:
+       linear-gradient(rgba(10, 8, 6, 0.5), rgba(10, 8, 6, 0.88)),
+       url('/food-hero.jpg');
+     background-size: cover;
+     background-position: center;
+     transition: transform 1.2s ease-in-out;
+   }
+   
+   .cont.s--signup .img:before {
+     transform: translate3d(640px, 0, 0);
+   }
+   
+   /* ---------- Text block on the image (pushed down, fixed height) ---------- */
+   .img__text-wrap {
+     position: relative;
+     width: 100%;
+     height: 130px;
+     margin-top: 70px;
+     flex-shrink: 0;
+   }
+   
+   .img__text {
+     z-index: 2;
+     position: absolute;
+     left: 0;
+     top: 0;
+     width: 100%;
+     padding: 0 10px;
+     text-align: center;
+     color: #f3e9dd;
+     transition: transform 1.2s ease-in-out;
+   }
+   
+   .img__text h2 {
+     margin-bottom: 0.65rem;
+     font-size: 1.2rem;
+     font-weight: 700;
+   }
+   
+   .img__text p {
+     font-size: 0.8rem;
+     line-height: 1.6;
+     color: rgba(243, 233, 221, 0.78);
+   }
+   
+   .cont.s--signup .img__text.m--up {
+     transform: translateX(520px);
+   }
+   
+   .img__text.m--in {
+     transform: translateX(-520px);
+   }
+   
+   .cont.s--signup .img__text.m--in {
+     transform: translateX(0);
+   }
+   
+   /* ---------- Spacer pushes the button to the bottom - never gets clipped ---------- */
+   .img__spacer {
+     flex: 1;
+   }
+   
+   /* ---------- Toggle button - near the very bottom of the panel ---------- */
+   .img__btn {
+     overflow: hidden;
+     z-index: 2;
+     position: relative;
+     width: 116px;
+     height: 38px;
+     flex-shrink: 0;
+     background: transparent;
+     color: #f3e9dd;
+     text-transform: uppercase;
+     font-size: 0.78rem;
+     font-weight: 600;
+     letter-spacing: 0.02em;
+     cursor: pointer;
+   }
+   
+   .img__btn:after {
+     content: '';
+     z-index: 2;
+     position: absolute;
+     left: 0;
+     top: 0;
+     width: 100%;
+     height: 100%;
+     border: 2px solid #f3e9dd;
+     border-radius: 30px;
+     pointer-events: none;
+   }
+   
+   .img__btn:hover:after {
+     background: rgba(243, 233, 221, 0.12);
+   }
+   
+   .img__btn span {
+     position: absolute;
+     left: 0;
+     top: 0;
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     width: 100%;
+     height: 100%;
+     transition: transform 1.2s;
+   }
+   
+   .img__btn span.m--in {
+     transform: translateY(-72px);
+   }
+   
+   .cont.s--signup .img__btn span.m--in {
+     transform: translateY(0);
+   }
+   
+   .cont.s--signup .img__btn span.m--up {
+     transform: translateY(72px);
+   }
+   
+   /* ---------- Sign-up form ---------- */
+   .sign-up {
+     position: relative;
+     width: 640px;
+     height: 100%;
+     padding: 0 50px;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     transform: translate3d(-900px, 0, 0);
+     transition: transform 1.2s ease-in-out;
+   }
+   
+   .cont.s--signup .sign-up {
+     transform: translate3d(0, 0, 0);
+   }
+   
+   /* ---------- Shared form styling ---------- */
+   h2 {
+     width: 100%;
+     font-family: 'Frank Ruhl Libre', serif;
+     font-size: 1.85rem;
+     font-weight: 700;
+     text-align: center;
+     color: #f3e9dd;
+     margin: 0 0 1.75rem 0;
+   }
+   
+   label {
+     display: block;
+     width: 260px;
+     margin: 20px auto 0;
+     text-align: center;
+   }
+   
+   label span {
+     font-size: 0.7rem;
+     letter-spacing: 0.06em;
+     text-transform: uppercase;
+     color: #a4907c;
+   }
+   
+   input {
+     display: block;
+     width: 100%;
+     margin-top: 0.4rem;
+     padding-bottom: 0.4rem;
+     background: transparent;
+     border: none;
+     border-bottom: 1px solid rgba(243, 233, 221, 0.25);
+     font-size: 1rem;
+     font-family: 'Rubik', sans-serif;
+     color: #f3e9dd;
+     text-align: center;
+     outline: none;
+     transition: border-color 0.2s ease;
+   }
+   
+   input:focus {
+     border-bottom-color: #c9572c;
+   }
+   
+   .submit {
+     display: block;
+     width: 260px;
+     height: 40px;
+     margin: 2.1rem auto 0;
+     border: none;
+     border-radius: 30px;
+     background: #534641;
+     color: #f3e9dd;
+     font-family: 'Rubik', sans-serif;
+     font-size: 0.9rem;
+     font-weight: 600;
+     text-transform: uppercase;
+     letter-spacing: 0.03em;
+     cursor: pointer;
+     transition: background 0.2s ease, transform 0.15s ease;
+   }
+   
+   .submit:hover:not(:disabled) {
+     background: #2a1d18;
+     transform: translateY(-1px);
+   }
+   
+   .submit:disabled {
+     opacity: 0.6;
+     cursor: not-allowed;
+   }
+   
+   .submit:focus-visible,
+   .img__btn:focus-visible {
+     outline: 2px solid #d4a857;
+     outline-offset: 3px;
+   }
+   
+   .error-msg,
+   .success-msg {
+     width: 260px;
+     margin: 0.6rem auto 0;
+     padding: 0.55rem 0.8rem;
+     border-radius: 6px;
+     font-size: 0.75rem;
+     text-align: center;
+   }
+   
+   .error-msg {
+     background: rgba(201, 87, 44, 0.15);
+     color: #e08a64;
+     border: 1px solid rgba(201, 87, 44, 0.35);
+   }
+   
+   .success-msg {
+     background: rgba(107, 122, 79, 0.15);
+     color: #a9bb8c;
+     border: 1px solid rgba(107, 122, 79, 0.35);
+   }
+   
+   /* ---------- Responsive ---------- */
+   @media (max-width: 900px) {
+     .auth-page {
+       background-attachment: scroll;
+     }
+   
+     .cont {
+       width: 100%;
+       height: auto;
+       min-height: 600px;
+     }
+   
+     .form,
+     .sign-up,
+     .sub-cont {
+       width: 100%;
+       position: relative;
+       transform: none !important;
+       transition: none !important;
+     }
+   
+     .sub-cont {
+       left: 0;
+       padding-left: 0;
+     }
+   
+     .cont:not(.s--signup) .sub-cont,
+     .cont.s--signup .form.sign-in {
+       display: none;
+     }
+   
+     .img {
+       position: relative;
+       width: 100%;
+       height: 180px;
+       padding: 1.25rem 1.25rem 1.5rem;
+     }
+   
+     .img:before {
+       width: 100%;
+       transform: none !important;
+     }
+   
+     .img__text-wrap {
+       margin-top: 0;
+       height: auto;
+     }
+   
+     .img__text.m--up,
+     .cont.s--signup .img__text.m--in {
+       transform: none !important;
+       position: relative;
+     }
+   
+     .img__text.m--in {
+       display: none;
+     }
+   
+     .cont.s--signup .img__text.m--up {
+       display: none;
+     }
+   
+     .cont.s--signup .img__text.m--in {
+       display: block;
+     }
+   
+     .img__spacer {
+       display: none;
+     }
+   
+     .img__btn span.m--in,
+     .img__btn span.m--up {
+       transform: none !important;
+     }
+   
+     .cont:not(.s--signup) .img__btn span.m--in,
+     .cont.s--signup .img__btn span.m--up {
+       display: none;
+     }
+   }
+   
+   @media (prefers-reduced-motion: reduce) {
+     .form,
+     .sub-cont,
+     .img:before,
+     .img__text,
+     .img__btn span,
+     .sign-up,
+     .submit {
+       transition: none !important;
+     }
+   }
+
+/* ---------- Google ---------- */
+.google-slot {
+  width: 260px;
+  margin: 0 auto;
+  direction: rtl;
+}
+
+.google-real {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+
+/* כפתור שמוצג כל עוד לא הוגדר Client ID בשרת */
+.google-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  border: 1px solid rgba(243, 233, 221, 0.35);
+  border-radius: 30px;
+  background: #f3e9dd;
+  color: #2a1d18;
+  font-family: 'Rubik', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.google-fallback:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.google-fallback svg { flex-shrink: 0; }
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  margin: 1.1rem auto 0;
+  direction: rtl;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: #a4907c;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(243, 233, 221, 0.18);
+}
+
+/* פחות ריווח כשיש גם כפתור Google */
+.form h2 { margin-bottom: 1.25rem; }
+.form label:first-of-type { margin-top: 12px; }

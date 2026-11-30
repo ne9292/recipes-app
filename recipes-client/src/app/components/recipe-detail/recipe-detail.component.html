@@ -1,0 +1,159 @@
+<main class="container">
+
+  @if (loading()) {
+    <div class="state">
+      <div class="spinner"></div>
+      <p>טוען מתכון...</p>
+    </div>
+  } @else if (notFound()) {
+    <div class="state">
+      <h3>המתכון לא נמצא</h3>
+      <a class="btn btn-outline" routerLink="/recipes">חזרה לכל המתכונים</a>
+    </div>
+  } @else if (recipe(); as r) {
+
+    <a class="back-link" routerLink="/recipes">→ חזרה למתכונים</a>
+
+    <!-- חלק עליון: גלריה + פרטים -->
+    <section class="card recipe">
+      <div class="recipe__gallery">
+        <div class="recipe__main-image">
+          <img [src]="mediaUrl(currentImage())" [alt]="r.title" (error)="onImageError($event)" />
+        </div>
+        @if (images().length > 1) {
+          <div class="recipe__thumbs">
+            @for (img of images(); track $index) {
+              <button class="recipe__thumb" [class.is-active]="$index === selectedImageIndex()" (click)="selectImage($index)">
+                <img [src]="mediaUrl(img)" [alt]="r.title + ' ' + ($index + 1)" (error)="onImageError($event)" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="recipe__info">
+        @if (r.category_name) {
+          <a class="eyebrow" [routerLink]="['/recipes']" [queryParams]="{ category_id: r.category_id }">{{ r.category_name }}</a>
+        }
+        <h1 class="recipe__title">{{ r.title }}</h1>
+        <p class="recipe__author">מאת <strong>{{ r.author_name || 'שף אנונימי' }}</strong></p>
+
+        <div class="recipe__meta">
+          @if (r.prep_time) {
+            <span class="badge">⏱ {{ r.prep_time }} דקות</span>
+          }
+          @if (r.type) {
+            <span class="badge">{{ kosherLabel(r.type) }}</span>
+          }
+          <span class="badge">👁 {{ r.views || 0 }} צפיות</span>
+        </div>
+
+        <div class="recipe__actions">
+          <button class="btn btn-toggle btn-outline" [class.is-active]="r.is_liked" (click)="toggleLike()">
+            ❤ {{ r.likes_count || 0 }}
+          </button>
+          <button class="btn btn-toggle btn-outline" [class.is-active]="r.is_favorited" (click)="toggleFavorite()">
+            {{ r.is_favorited ? '★ שמור במועדפים' : '☆ שמירה למועדפים' }}
+          </button>
+          @if (canEditRecipe()) {
+            <a class="btn btn-ghost" [routerLink]="['/recipes/edit', r.id]">✎ עריכה</a>
+          }
+          @if (canDeleteRecipe()) {
+            <button class="btn btn-danger" (click)="deleteRecipe()">מחיקה</button>
+          }
+        </div>
+
+        @if (r.ingredients?.length) {
+          <h2 class="section-title">רכיבים</h2>
+          <ul class="ingredients">
+            @for (ing of r.ingredients; track $index) {
+              <li>
+                <span class="ingredients__amount">{{ ing.amount }} {{ ing.unit }}</span>
+                <span>{{ ing.product }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <!-- הוראות הכנה -->
+    <section class="card instructions">
+      <h2 class="section-title">אופן ההכנה</h2>
+      <p class="instructions__text">{{ r.instructions }}</p>
+    </section>
+
+    <!-- תגובות -->
+    <section class="card comments">
+      <h2 class="section-title">תגובות ושאלות ({{ comments().length }})</h2>
+
+      @if (commentError()) {
+        <div class="alert alert-error">
+          <span>{{ commentError() }}</span>
+          <button class="alert-close" (click)="commentError.set('')">✕</button>
+        </div>
+      }
+
+      @if (authService.isLoggedIn()) {
+        <form class="comment-form" (ngSubmit)="addComment()">
+          <textarea class="textarea" [(ngModel)]="newCommentText" name="newComment" rows="3"
+                    placeholder="יש לך שאלה או טיפ? כתבו כאן..."></textarea>
+          <button type="submit" class="btn btn-primary" [disabled]="!newCommentText.trim()">שליחה</button>
+        </form>
+      } @else {
+        <p class="alert alert-info"><span><a routerLink="/login"><strong>התחברו</strong></a> כדי להגיב ולשאול שאלות</span></p>
+      }
+
+      @for (comment of comments(); track comment.id) {
+        <div class="comment">
+          <div class="comment__head">
+            <strong>{{ comment.author_name }}</strong>
+            @if (comment.user_id === r.user_id) {
+              <span class="badge badge-primary">בעל המתכון</span>
+            }
+            <span class="comment__date">{{ comment.date_posted | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <p class="comment__text">{{ comment.text }}</p>
+          <div class="comment__actions">
+            @if (isRecipeOwner()) {
+              <button class="link-btn" (click)="startReply(comment.id)">השב</button>
+            }
+            @if (canDeleteComment(comment)) {
+              <button class="link-btn danger" (click)="deleteComment(comment.id)">מחיקה</button>
+            }
+          </div>
+
+          @if (replyingTo() === comment.id) {
+            <form class="comment-form comment-form--reply" (ngSubmit)="submitReply()">
+              <textarea class="textarea" [(ngModel)]="replyText" name="reply" rows="2" placeholder="התשובה שלך..."></textarea>
+              <div class="comment-form__buttons">
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="!replyText.trim()">שליחת תשובה</button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="cancelReply()">ביטול</button>
+              </div>
+            </form>
+          }
+
+          @for (reply of comment.replies; track reply.id) {
+            <div class="comment comment--reply">
+              <div class="comment__head">
+                <strong>{{ reply.author_name }}</strong>
+                @if (reply.user_id === r.user_id) {
+                  <span class="badge badge-primary">בעל המתכון</span>
+                }
+                <span class="comment__date">{{ reply.date_posted | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+              <p class="comment__text">{{ reply.text }}</p>
+              @if (canDeleteComment(reply)) {
+                <div class="comment__actions">
+                  <button class="link-btn danger" (click)="deleteComment(reply.id)">מחיקה</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @empty {
+        <p class="comments__empty">אין עדיין תגובות. היו הראשונים להגיב!</p>
+      }
+    </section>
+  }
+</main>

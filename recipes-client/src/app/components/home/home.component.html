@@ -1,0 +1,132 @@
+<!-- Hero -->
+<header class="hero">
+  <video #videoPlayer autoplay muted loop playsinline preload="auto" class="hero__video">
+    <source src="hero-video.mp4" type="video/mp4" />
+  </video>
+  <div class="hero__overlay"></div>
+  <div class="hero__content">
+    <h1 class="hero__title">FLAVOR</h1>
+    <p class="hero__subtitle">ספר המתכונים השיתופי של המשפחה והקהילה</p>
+    <a class="btn btn-light btn-lg" routerLink="/recipes">גלו מתכונים</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- מתכונים אהובים -->
+  <section class="home-section">
+    <div class="page-header">
+      <p class="eyebrow">הכי הרבה לייקים</p>
+      <h2 class="page-title">המתכונים האהובים</h2>
+    </div>
+
+    <div class="cards-grid">
+      @for (recipe of topLikedRecipes(); track recipe.id) {
+        <article class="item-card" (click)="openRecipe(recipe.id)">
+          <div class="item-card__media">
+            <img [src]="mediaUrl(recipe.image_path)" [alt]="recipe.title" (error)="onImageError($event)" loading="lazy" />
+            <span class="item-card__chip">❤ {{ recipe.likes_count || 0 }}</span>
+          </div>
+          <div class="item-card__body">
+            @if (recipe.category_name) {
+              <span class="item-card__eyebrow">{{ recipe.category_name }}</span>
+            }
+            <h3 class="item-card__title">{{ recipe.title }}</h3>
+          </div>
+        </article>
+      } @empty {
+        <p class="state">עדיין אין מתכונים. היו הראשונים לשתף!</p>
+      }
+    </div>
+
+    <div class="section-actions">
+      <a class="btn btn-outline" routerLink="/recipes">לכל המתכונים ←</a>
+    </div>
+  </section>
+
+  <!-- איך זה עובד -->
+  <section class="home-section card how">
+    <div class="page-header">
+      <p class="eyebrow">איך זה עובד</p>
+      <h2 class="page-title">ספר מתכונים שגדל יחד איתנו</h2>
+    </div>
+
+    <div class="how__grid">
+      <div class="how__item">
+        <div class="how__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <h3>ספר חי ונושם</h3>
+        <p>מדור לדור, המתכונים של המשפחה נשארים שמורים במקום אחד.</p>
+      </div>
+
+      <div class="how__item">
+        <div class="how__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </div>
+        <h3>אהבו והגיבו</h3>
+        <p>סמנו מועדפים, תנו לייק ושתפו חוויות מהכנת המנות.</p>
+      </div>
+
+      <div class="how__item">
+        <div class="how__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6v-7.13z"></path>
+            <line x1="6" y1="17" x2="18" y2="17"></line>
+          </svg>
+        </div>
+        <h3>שתפו מתכון</h3>
+        <p>כל בן משפחה יכול להעלות מתכונים ותמונות בקלות.</p>
+      </div>
+    </div>
+
+    <div class="section-actions">
+      @if (authService.isReader()) {
+        <button class="btn btn-primary" (click)="requestPromotion()">בקשת הרשאה לשתף מתכונים</button>
+      } @else if (authService.isUploader()) {
+        <a class="btn btn-primary" routerLink="/recipes/add">+ הוספת מתכון חדש</a>
+      } @else {
+        <a class="btn btn-primary" routerLink="/register">הצטרפו עכשיו</a>
+      }
+    </div>
+    @if (promotionMessage()) {
+      <div class="alert alert-success how__msg">{{ promotionMessage() }}</div>
+    }
+    @if (promotionError()) {
+      <div class="alert alert-error how__msg">{{ promotionError() }}</div>
+    }
+  </section>
+
+  <!-- קטגוריות -->
+  <section class="home-section">
+    <div class="page-header">
+      <p class="eyebrow">עיון מהיר</p>
+      <h2 class="page-title">הקטגוריות שלנו</h2>
+    </div>
+
+    <div class="card carousel">
+      <button class="carousel__arrow carousel__arrow--prev" (click)="scrollCategories('prev')" aria-label="הקודם">‹</button>
+      <div class="carousel__track" #categoriesTrack>
+        @for (cat of categories(); track cat.id) {
+          <button class="category-bubble" (click)="openCategory(cat.id)">
+            <span class="category-bubble__image">
+              <img [src]="mediaUrl(cat.photo)" [alt]="cat.name" (error)="onImageError($event)" loading="lazy" />
+            </span>
+            <span class="category-bubble__name">{{ cat.name }}</span>
+          </button>
+        }
+      </div>
+      <button class="carousel__arrow carousel__arrow--next" (click)="scrollCategories('next')" aria-label="הבא">›</button>
+    </div>
+
+    <div class="section-actions">
+      <a class="btn btn-outline" routerLink="/categories">לכל הקטגוריות ←</a>
+    </div>
+  </section>
+</main>
+

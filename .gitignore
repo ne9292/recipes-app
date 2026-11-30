@@ -1,0 +1,32 @@
+# ─── סודות והגדרות מקומיות ───
+.env
+*.local
+
+# ─── Python ───
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# ─── מסד נתונים וגיבויים (מכילים מיילים ו-hash של סיסמאות) ───
+*.db
+*.sqlite
+backups/
+recipes-server/instance/
+
+# ─── קבצים שמשתמשים העלו ───
+recipes-server/static/images/
+recipes-server/static/uploads/
+recipes-server/uploads/
+
+# ─── Angular / Node ───
+node_modules/
+recipes-client/dist/
+recipes-client/.angular/
+
+# ─── עורכים ומערכת הפעלה ───
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

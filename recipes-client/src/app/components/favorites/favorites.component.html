@@ -1,0 +1,50 @@
+<main class="container">
+
+  <div class="page-header">
+    <p class="eyebrow">שמורים אצלך</p>
+    <h1 class="page-title">המועדפים שלי</h1>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-error">
+      <span>{{ error() }}</span>
+      <button class="alert-close" (click)="error.set('')">✕</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state">
+      <div class="spinner"></div>
+      <p>טוען מועדפים...</p>
+    </div>
+  } @else if (recipes().length === 0) {
+    <div class="state">
+      <h3>עדיין אין מועדפים</h3>
+      <p>בעמוד של כל מתכון אפשר ללחוץ "שמירה למועדפים" והוא יופיע כאן</p>
+      <a class="btn btn-primary" routerLink="/recipes">לכל המתכונים</a>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (recipe of recipes(); track recipe.id) {
+        <article class="item-card" (click)="openRecipe(recipe.id)">
+          <div class="item-card__media">
+            <img [src]="mediaUrl(recipe.image_path)" [alt]="recipe.title" (error)="onImageError($event)" loading="lazy" />
+            <span class="item-card__chip">❤ {{ recipe.likes_count || 0 }}</span>
+          </div>
+          <div class="item-card__body">
+            @if (recipe.category_name) {
+              <span class="item-card__eyebrow">{{ recipe.category_name }}</span>
+            }
+            <h2 class="item-card__title">{{ recipe.title }}</h2>
+            @if (recipe.type) {
+              <span class="badge">{{ kosherLabel(recipe.type) }}</span>
+            }
+          </div>
+          <div class="item-card__actions">
+            <button class="btn btn-ghost btn-sm" (click)="removeFavorite(recipe, $event)">★ הסרה מהמועדפים</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

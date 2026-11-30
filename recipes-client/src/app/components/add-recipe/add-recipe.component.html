@@ -1,66 +1,120 @@
-<div class="page" dir="rtl">
-  <header class="navbar">
-    <h1>הוספת מתכון</h1>
-    <button class="btn-back" (click)="cancel()">חזור</button>
-  </header>
+<main class="container container--narrow">
 
-  <div class="form-container">
-    @if (error) {
-      <div class="error-msg">{{ error }}</div>
+  <div class="page-header">
+    <p class="eyebrow">{{ isEdit() ? 'עריכה' : 'מתכון חדש' }}</p>
+    <h1 class="page-title">{{ isEdit() ? 'עריכת מתכון' : 'שיתוף מתכון' }}</h1>
+    @if (!isEdit()) {
+      <p class="page-subtitle">
+        @if (categoryLocked() && selectedCategory()) {
+          מתכון חדש לקטגוריה <strong>{{ selectedCategory().name }}</strong>
+        } @else {
+          הוסיפו את המתכון שלכם לספר המשפחתי
+        }
+      </p>
+    }
+  </div>
+
+  @if (pageLoading()) {
+    <div class="state"><div class="spinner"></div></div>
+  } @else {
+  <div class="card">
+    @if (error()) {
+      <div class="alert alert-error">
+        <span>{{ error() }}</span>
+        <button class="alert-close" (click)="error.set('')">✕</button>
+      </div>
     }
 
-    <div class="form-group">
-      <label>כותרת *</label>
-      <input type="text" [(ngModel)]="title" placeholder="שם המתכון" />
+    <div class="field">
+      <label class="label" for="title">שם המנה</label>
+      <input class="input" id="title" type="text" [(ngModel)]="title" maxlength="120" placeholder="לדוגמה: עוגת שוקולד של סבתא" />
     </div>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label>סוג *</label>
-        <select [(ngModel)]="type">
-          @for (t of types; track t) {
-            <option [value]="t">{{ t }}</option>
+    <div class="field-row">
+      <!-- קטגוריה -->
+      <div class="field category-picker">
+        <label class="label" for="category">קטגוריה</label>
+        @if (categoryLocked() && selectedCategory()) {
+          <div class="category-locked">
+            <span class="badge badge-primary">📌 {{ selectedCategory().name }}</span>
+            <button type="button" class="link-btn" (click)="unlockCategory()">החלפה</button>
+          </div>
+        } @else {
+          <input class="input" id="category" type="text" autocomplete="off"
+                 [(ngModel)]="categorySearch" (input)="onCategoryInput()" (focus)="showDropdown.set(true)"
+                 placeholder="חיפוש או בחירה..." />
+          @if (showDropdown()) {
+            <div class="category-picker__menu">
+              @for (cat of filteredCategories(); track cat.id) {
+                <button type="button" class="category-picker__item" [class.is-selected]="selectedCategory()?.id === cat.id" (click)="selectCategory(cat)">
+                  {{ cat.name }}
+                </button>
+              } @empty {
+                <div class="category-picker__empty">אין קטגוריה בשם הזה</div>
+              }
+            </div>
           }
-        </select>
+        }
       </div>
-      <div class="form-group">
-        <label>זמן הכנה (דקות)</label>
-        <input type="number" [(ngModel)]="prepTime" placeholder="לדוגמה: 30" min="1" />
+
+      <div class="field">
+        <label class="label" for="prepTime">זמן הכנה (דקות)</label>
+        <input class="input" id="prepTime" type="number" [(ngModel)]="prepTime" placeholder="30" min="1" />
       </div>
     </div>
 
-    <div class="form-group">
-      <label>הוראות הכנה *</label>
-      <textarea [(ngModel)]="instructions" rows="5" placeholder="תאר את שלבי ההכנה..."></textarea>
+    <!-- חלבי / בשרי / פרווה -->
+    <div class="field">
+      <span class="label">סוג <span class="hint">(לא חובה)</span></span>
+      <div class="kosher-picker">
+        @for (k of kosherTypes; track k.value) {
+          <button type="button" class="btn btn-outline btn-toggle btn-sm" [class.is-active]="kosherType() === k.value" (click)="setKosherType(k.value)">
+            {{ k.icon }} {{ k.label }}
+          </button>
+        }
+      </div>
     </div>
 
-    <div class="form-group">
-      <label>רכיבים</label>
-      <div class="ingredients-list">
+    <div class="field">
+      <span class="label">רכיבים</span>
+      <div class="ingredients">
         @for (ing of ingredients; track $index) {
-          <div class="ingredient-row">
-            <input type="text" [(ngModel)]="ing.product" placeholder="מוצר" class="ing-product" />
-            <input type="number" [(ngModel)]="ing.amount" placeholder="כמות" class="ing-amount" min="0" />
-            <input type="text" [(ngModel)]="ing.unit" placeholder="יחידה" class="ing-unit" />
-            @if (ingredients.length > 1) {
-              <button class="btn-remove" (click)="removeIngredient($index)">✕</button>
-            }
+          <div class="ingredients__row">
+            <input class="input" type="text" [(ngModel)]="ing.product" placeholder="מוצר (למשל: קמח)" />
+            <input class="input" type="number" [(ngModel)]="ing.amount" placeholder="כמות" min="0" step="any" />
+            <input class="input" type="text" [(ngModel)]="ing.unit" placeholder="יחידה (למשל: כוס)" />
+            <button type="button" class="ingredients__remove" (click)="removeIngredient($index)"
+                    [disabled]="ingredients.length === 1" title="הסרת רכיב">✕</button>
           </div>
         }
       </div>
-      <button class="btn-add-ing" (click)="addIngredient()">+ הוסף רכיב</button>
+      <button type="button" class="btn btn-ghost btn-sm ingredients__add" (click)="addIngredient()">+ רכיב נוסף</button>
     </div>
 
-    <div class="form-group">
-      <label>תמונה *</label>
-      <input type="file" accept="image/*" (change)="onFileChange($event)" />
+    <div class="field">
+      <label class="label" for="instructions">אופן ההכנה</label>
+      <textarea class="textarea" id="instructions" [(ngModel)]="instructions" rows="7"
+                placeholder="תארו את שלבי ההכנה. כל שלב בשורה חדשה..."></textarea>
+    </div>
+
+    <div class="field">
+      <span class="label">תמונת המנה @if (isEdit()) { <span class="hint">(לחצו כדי להחליף)</span> }</span>
+      <label class="file-drop">
+        <input type="file" accept="image/*" (change)="onFileChange($event)" />
+        @if (imagePreview()) {
+          <img class="image-preview" [src]="imagePreview()" alt="תצוגה מקדימה" />
+        } @else {
+          <span>📷 לחצו לבחירת תמונה</span>
+        }
+      </label>
     </div>
 
     <div class="form-actions">
-      <button class="btn-cancel" (click)="cancel()">ביטול</button>
-      <button class="btn-submit" (click)="submit()" [disabled]="loading">
-        {{ loading ? 'שומר...' : 'שמור מתכון' }}
+      <button class="btn btn-primary btn-lg" (click)="submit()" [disabled]="loading()">
+        {{ loading() ? 'שומר...' : (isEdit() ? 'שמירת שינויים' : 'פרסום המתכון') }}
       </button>
+      <button class="btn btn-ghost btn-lg" (click)="cancel()">ביטול</button>
     </div>
   </div>
-</div>
+  }
+</main>

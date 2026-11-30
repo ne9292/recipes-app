@@ -1,9 +1,5 @@
-# "מייצא" את המחלקות החשובות של ה-DAL
-#הבעיה: ב-Python, תיקייה רגילה (כמו src/DAL) לא נחשבת ליחידת קוד שניתן לייבא אותה באופן מודולרי. ניסיון לייבא ממנה יכשל.
-#הפתרון: ברגע שאת מניחה את הקובץ __init__.py בתוך תיקייה, את אומרת ל-Python: "התיקייה הזו היא Package, יחידת קוד לוגית. מותר לייבא ממנה ולהשתמש בתוכן שלה."
-
-#כשאני מייצא את פעותות האלה בניתוב של הימפורט של הAPP הייתי צריכה לכתוב ניתוב יותר ארוך
-#בקיצור גורם לסדר
 from .user import User
-from .recipe import Recipe, IngredientEntry
+from .recipe import Recipe
+from .ingredient import IngredientEntry
+from .category import Category
 from .base import BaseModel

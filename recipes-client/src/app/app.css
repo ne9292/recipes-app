@@ -1,0 +1,8 @@
+/* הפוטר תמיד בתחתית המסך, גם בדפים קצרים */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-content { flex: 1; }

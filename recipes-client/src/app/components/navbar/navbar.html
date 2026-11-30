@@ -1,0 +1,89 @@
+<nav class="navbar"
+     [class.is-solid]="isScrolled() || !isHomePage() || isMobileMenuOpen()"
+     [class.is-fixed]="isHomePage()">
+
+  <!-- צד ימין: פעולות משתמש -->
+  <div class="navbar__side navbar__side--start">
+    <button class="navbar__burger" type="button" (click)="toggleMobileMenu()"
+            [attr.aria-expanded]="isMobileMenuOpen()" aria-label="תפריט">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="navbar__desktop">
+      @if (authService.isLoggedIn()) {
+        @if (authService.isAdmin()) {
+          <a class="nav-link" routerLink="/admin" routerLinkActive="is-active">ניהול</a>
+        }
+        <a class="nav-link" routerLink="/favorites" routerLinkActive="is-active">המועדפים שלי</a>
+        @if (authService.isUploader()) {
+          <a class="btn btn-sm nav-cta" routerLink="/recipes/add">+ שתף מתכון</a>
+        }
+        <button class="btn btn-sm nav-ghost" (click)="logout()">התנתק</button>
+      } @else {
+        <a class="nav-link" routerLink="/login">התחברות</a>
+        <a class="btn btn-sm nav-cta" routerLink="/register">הצטרפות</a>
+      }
+    </div>
+  </div>
+
+  <!-- מרכז: לוגו -->
+  <a class="navbar__logo" routerLink="/home" title="חזרה לעמוד הבית">
+    <span>ספר</span>
+    <span class="navbar__logo-line"></span>
+    <span>משפחתי</span>
+  </a>
+
+  <!-- צד שמאל: ניווט -->
+  <div class="navbar__side navbar__side--end">
+    <div class="navbar__desktop">
+      <a class="nav-link" routerLink="/home" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">עמוד הבית</a>
+
+      <div class="nav-dropdown">
+        <button class="nav-link" type="button" (click)="toggleDropdown($event)" [attr.aria-expanded]="isDropdownOpen()">
+          קטגוריות ▾
+        </button>
+        @if (isDropdownOpen()) {
+          <div class="nav-dropdown__menu" (click)="$event.stopPropagation()">
+            <a class="nav-dropdown__item nav-dropdown__item--all" routerLink="/categories">כל הקטגוריות</a>
+            @for (cat of categories(); track cat.id) {
+              <a class="nav-dropdown__item" [routerLink]="['/recipes']" [queryParams]="{ category_id: cat.id }">{{ cat.name }}</a>
+            }
+          </div>
+        }
+      </div>
+
+      <a class="nav-link" routerLink="/recipes" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">כל המתכונים</a>
+    </div>
+
+    <!-- במובייל: כפתור פעולה מרכזי בלבד -->
+    <div class="navbar__mobile-cta">
+      @if (authService.isUploader()) {
+        <a class="btn btn-sm nav-cta" routerLink="/recipes/add">+ מתכון</a>
+      } @else if (!authService.isLoggedIn()) {
+        <a class="btn btn-sm nav-cta" routerLink="/login">התחברות</a>
+      }
+    </div>
+  </div>
+
+  <!-- תפריט מובייל -->
+  @if (isMobileMenuOpen()) {
+    <div class="mobile-menu">
+      <a class="mobile-menu__item" routerLink="/home">עמוד הבית</a>
+      <a class="mobile-menu__item" routerLink="/recipes" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="is-active">כל המתכונים</a>
+      <a class="mobile-menu__item" routerLink="/categories" routerLinkActive="is-active">קטגוריות</a>
+      @if (authService.isLoggedIn()) {
+        <a class="mobile-menu__item" routerLink="/favorites" routerLinkActive="is-active">המועדפים שלי</a>
+        @if (authService.isUploader()) {
+          <a class="mobile-menu__item" routerLink="/recipes/add">+ שיתוף מתכון</a>
+        }
+        @if (authService.isAdmin()) {
+          <a class="mobile-menu__item" routerLink="/admin" routerLinkActive="is-active">ניהול</a>
+        }
+        <button class="mobile-menu__item mobile-menu__item--muted" type="button" (click)="logout()">התנתקות</button>
+      } @else {
+        <a class="mobile-menu__item" routerLink="/login">התחברות</a>
+        <a class="mobile-menu__item" routerLink="/register">הצטרפות</a>
+      }
+    </div>
+  }
+</nav>

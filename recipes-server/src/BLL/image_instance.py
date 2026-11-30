@@ -6,6 +6,7 @@ from PIL import Image
 from typing import List, Any
 # ייבוא זה חשוב עבור הפונקציה החדשה save_and_process_image
 from werkzeug.datastructures import FileStorage
+from src.BLL.file_service import get_image_extension, make_safe_filename
 
 # ======================================================================
 # הגדרות התיקיות
@@ -57,7 +58,9 @@ def process_image(img_path_full: str) -> List[str]:
 
     try:
         original_img = Image.open(img_path_full)
-        base_name = os.path.basename(img_path_full).split('.')[0]
+        if original_img.mode not in ('RGB', 'L'):
+            original_img = original_img.convert('RGB')
+        base_name = os.path.splitext(os.path.basename(img_path_full))[0]
 
         # 1. שחור-לבן (Black & White)
         bw_img = original_img.convert('L')
@@ -95,17 +98,9 @@ def save_and_process_image(image_file: FileStorage) -> dict:
     """
     שומרת את התמונה המקורית, מעבדת 3 גרסאות, ומחזירה את כל 4 הנתיבים היחסיים (Web Paths).
     """
-    # 1. יצירת שם קובץ ברור וייחודי
-    original_name = os.path.splitext(image_file.filename)[0]
-    ext = os.path.splitext(image_file.filename)[1]
-
-    # ניקוי השם (הופך "עוגת שוקולד" ל-"ogt_shokold")
-    clean_name = re.sub(r'[^\w\s-]', '', original_name).strip()
-    clean_name = re.sub(r'[-\s]+', '_', clean_name)
-
-    # הוספת מזהה ייחודי קצר
-    unique_id = uuid.uuid4().hex[:5]
-    unique_filename = f"{clean_name}_{unique_id}{ext}"
+    # 1. סיומת מותרת בלבד + שם בטוח וייחודי (זורק ValueError על קובץ לא נתמך)
+    ext = get_image_extension(image_file)
+    unique_filename = make_safe_filename(image_file.filename, ext)
 
     # 2. שמירה פיזית של הקובץ המקורי לדיסק
     original_path_full = os.path.join(UPLOAD_FOLDER_FULL_PATH, unique_filename)

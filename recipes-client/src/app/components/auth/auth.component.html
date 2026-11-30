@@ -1,0 +1,108 @@
+<div class="auth-page">
+  <div class="cont" [class.s--signup]="isSignUp()">
+
+    <!-- ===== טופס התחברות ===== -->
+    <div class="form sign-in">
+      <h2>ברוכים השבים,</h2>
+
+      <ng-container *ngTemplateOutlet="googleButton; context: { slot: 'signin' }" />
+      <div class="or-divider">או עם מייל</div>
+
+      @if (!isSignUp() && error()) {
+        <div class="error-msg">{{ error() }}</div>
+      }
+      @if (!isSignUp() && success()) {
+        <div class="success-msg">{{ success() }}</div>
+      }
+
+      <form (ngSubmit)="login()">
+        <label>
+          <span>מייל</span>
+          <input type="email" [(ngModel)]="loginEmail" name="loginEmail" required autocomplete="email" />
+        </label>
+        <label>
+          <span>סיסמה</span>
+          <input type="password" [(ngModel)]="loginPassword" name="loginPassword" required autocomplete="current-password" />
+        </label>
+
+        <button type="submit" class="submit" [disabled]="loading()">
+          {{ loading() ? 'מתחבר...' : 'התחבר' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- ===== תמונה + טופס הרשמה (יחד, נעים כיחידה אחת) ===== -->
+    <div class="sub-cont">
+      <div class="img">
+        <div class="img__text-wrap">
+          <div class="img__text m--up">
+            <h2>חדשים כאן?</h2>
+            <p>הירשמו וגלו עולם שלם של מתכונים חדשים!</p>
+          </div>
+          <div class="img__text m--in">
+            <h2>כבר אחד מאיתנו?</h2>
+            <p>אם יש לך כבר חשבון, פשוט תתחבר. התגענו!</p>
+          </div>
+        </div>
+
+        <div class="img__spacer"></div>
+
+        <div class="img__btn" (click)="toggleMode()">
+          <span class="m--up">הרשמה</span>
+          <span class="m--in">התחברות</span>
+        </div>
+      </div>
+
+      <div class="form sign-up">
+        <h2>הצטרפו אלינו,</h2>
+
+        <ng-container *ngTemplateOutlet="googleButton; context: { slot: 'signup' }" />
+        <div class="or-divider">או עם מייל</div>
+
+        @if (isSignUp() && error()) {
+          <div class="error-msg">{{ error() }}</div>
+        }
+
+        <form (ngSubmit)="register()">
+          <label>
+            <span>שם משתמש</span>
+            <input type="text" [(ngModel)]="registerUsername" name="registerUsername" required autocomplete="name" />
+          </label>
+
+          <label>
+            <span>מייל</span>
+            <input type="email" [(ngModel)]="registerEmail" name="registerEmail" required autocomplete="email" />
+          </label>
+
+          <label>
+            <span>סיסמה</span>
+            <input type="password" [(ngModel)]="registerPassword" name="registerPassword" required autocomplete="new-password" />
+          </label>
+
+          <button type="submit" class="submit" [disabled]="loading()">
+            {{ loading() ? 'נרשם...' : 'הירשם' }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- כפתור Google: הכפתור הרשמי של Google כשמוגדר Client ID, אחרת כפתור זמני באותו עיצוב -->
+<ng-template #googleButton let-slot="slot">
+  <div class="google-slot">
+    <div class="google-real" [attr.data-google-slot]="slot" [hidden]="!googleEnabled()"></div>
+    @if (!googleEnabled()) {
+      <button type="button" class="google-fallback" (click)="googleNotConfigured()">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        המשך עם Google
+      </button>
+    }
+  </div>
+</ng-template>

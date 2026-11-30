@@ -1,0 +1,51 @@
+<div [class.container]="!adminMode">
+
+  @if (!adminMode) {
+    <div class="page-header">
+      <p class="eyebrow">עיון לפי נושא</p>
+      <h1 class="page-title">הקטגוריות שלנו</h1>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-error">
+      <span>{{ error() }}</span>
+      <button class="alert-close" (click)="error.set('')">✕</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state">
+      <div class="spinner"></div>
+      <p>טוען קטגוריות...</p>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (cat of categories(); track cat.id) {
+        <article class="item-card" (click)="openCategory(cat.id)">
+          <div class="item-card__media">
+            <img [src]="mediaUrl(cat.photo)" [alt]="cat.name" (error)="onImageError($event)" loading="lazy" />
+            <span class="item-card__chip">{{ cat.count || 0 }} מתכונים</span>
+          </div>
+          <div class="item-card__body">
+            <h2 class="item-card__title">{{ cat.name }}</h2>
+            @if (cat.description) {
+              <p class="item-card__text">{{ cat.description }}</p>
+            }
+          </div>
+
+          @if (adminMode) {
+            <div class="item-card__actions">
+              <button class="btn btn-ghost btn-sm" (click)="editCategory(cat.id, $event)">עריכה</button>
+              <button class="btn btn-danger btn-sm" (click)="deleteCategory(cat, $event)">מחיקה</button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="state">
+          <h3>אין קטגוריות עדיין</h3>
+        </div>
+      }
+    </div>
+  }
+</div>

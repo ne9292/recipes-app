@@ -1,0 +1,48 @@
+<main class="container container--narrow">
+
+  <a class="back-link" routerLink="/admin" [queryParams]="{ tab: 'categories' }">→ חזרה לניהול קטגוריות</a>
+
+  <div class="page-header">
+    <p class="eyebrow">ניהול</p>
+    <h1 class="page-title">{{ isEditMode() ? 'עריכת קטגוריה' : 'קטגוריה חדשה' }}</h1>
+    <p class="page-subtitle">הקטגוריות מופיעות בעמוד הבית, בתפריט ובעמוד הקטגוריות</p>
+  </div>
+
+  <div class="card">
+    @if (message()) {
+      <div class="alert" [class.alert-error]="isError()" [class.alert-success]="!isError()">{{ message() }}</div>
+    }
+
+    <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label class="label" for="catName">שם הקטגוריה</label>
+        <input class="input" id="catName" type="text" formControlName="name" placeholder="לדוגמה: עוגות וקינוחים" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="catDesc">תיאור קצר</label>
+        <textarea class="textarea" id="catDesc" formControlName="description" rows="3"
+                  placeholder="אילו מתכונים ייכנסו לכאן?"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="label">תמונה</span>
+        <label class="file-drop">
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" />
+          @if (imagePreview()) {
+            <img class="image-preview" [src]="imagePreview()" alt="תצוגה מקדימה" (error)="onImageError($event)" />
+          } @else {
+            <span>📷 לחצו לבחירת תמונה</span>
+          }
+        </label>
+        @if (imagePreview()) {
+          <span class="hint">לחצו על התמונה כדי להחליף</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="loading()">
+        {{ loading() ? 'שומר...' : (isEditMode() ? 'שמירת שינויים' : 'יצירת קטגוריה') }}
+      </button>
+    </form>
+  </div>
+</main>

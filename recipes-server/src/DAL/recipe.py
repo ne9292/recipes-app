@@ -1,42 +1,59 @@
-#דף זה בונה את מחלקת מתכונים בתוך המסד נתונים
-#יבוא המסד נתונים מתוך תיקית שAPP
 from src.DAL.db_instance import db
-#יבוא המחלקה האבסטרקטית שמטפלת בשמירה ובמספור
 from src.DAL.base import BaseModel
 
-#יצרתי טבלה של מתכונים
+# סוג כשרות של מתכון (אופציונלי)
+KOSHER_TYPES = ('dairy', 'meat', 'parve')
+
+
 class Recipe(BaseModel):
     __tablename__ = 'recipes'
 
-    #שם המתכון
     title = db.Column(db.String(120), nullable=False)
-    #כרגע שמרתי כstring
     image_path = db.Column(db.String(255), nullable=False)
-    #קישורים לתמונות המעובדות
-    variation_paths = db.Column(db.String(255))
-    #הוראות מתכון
+    # נתיבי 3 הגרסאות המעובדות, מופרדים בפסיק
+    variation_paths = db.Column(db.Text)
     instructions = db.Column(db.Text)
-    #מערך חומרים
-    #relationship-זו לא עמודה רגילה אלא יש לכל אחד הרבה מרכיבים הוא מקבל:
-    #IngredientEntry-שם המחלקה שאליה אנחנו מתחברים
-    #backref-זה יוצר אוטומטית שדה הפוך בצד של IngredientEntry.
-    ingredients = db.relationship('IngredientEntry', backref='recipe',cascade="all, delete-orphan")
-    # id של המשתמש שהכלה את המתכון
-    #db.ForeignKey('users.id')-הוא מקושר למשתמש
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    #איזה סוג המתכון חלבי, בשרי, פרווה
-    type = db.Column(db.String(50))
-    # זמן הכנה בדקות
+    # חלבי / בשרי / פרווה (ראו KOSHER_TYPES), או ריק אם לא צוין
+    type = db.Column(db.String(20), nullable=True)
     prep_time = db.Column(db.Integer, nullable=False, default=30)
+    views = db.Column(db.Integer, default=0, nullable=False)
 
-#יצרתי טבלה של חומרים
-class IngredientEntry(BaseModel):
-    __tablename__ = 'ingredient_entries'
-    #שם המוצר
-    product = db.Column(db.String(120), nullable=False)
-    #כמות
-    amount = db.Column(db.Float, nullable=False)
-    #באיזה כחי מדידה משתמשים
-    unit = db.Column(db.String(50))
-    recipe_id = db.Column(db.Integer, db.ForeignKey('recipes.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
 
+    user = db.relationship('User', backref='recipes')
+    category = db.relationship('Category', backref=db.backref('recipes', lazy=True))
+    ingredients = db.relationship('IngredientEntry', backref='recipe', cascade="all, delete-orphan")
+    likes = db.relationship('Like', backref='recipe', cascade="all, delete-orphan")
+    favorites = db.relationship('Favorite', backref='recipe', cascade="all, delete-orphan")
+    comments = db.relationship('Comment', backref='recipe', cascade="all, delete-orphan")
+
+    @property
+    def all_image_paths(self) -> list:
+        variations = [p for p in (self.variation_paths or '').split(',') if p]
+        return [self.image_path] + variations
+
+    def to_dict(self, current_user_id=None):
+        is_liked = any(l.user_id == current_user_id for l in self.likes) if current_user_id else False
+        is_favorited = any(f.user_id == current_user_id for f in self.favorites) if current_user_id else False
+        return {
+            "id": self.id,
+            "title": self.title,
+            "image_path": self.image_path,
+            "all_image_paths": self.all_image_paths,
+            "instructions": self.instructions,
+            "type": self.type if self.type in KOSHER_TYPES else None,
+            "category_id": self.category_id,
+            "category_name": self.category.name if self.category else None,
+            "user_id": self.user_id,
+            "prep_time": self.prep_time,
+            "views": self.views or 0,
+            "likes_count": len(self.likes),
+            "is_liked": is_liked,
+            "is_favorited": is_favorited,
+            "author_name": self.user.username if self.user and self.user.username else "שף אנונימי",
+            "ingredients": [
+                {"product": ing.product, "amount": ing.amount, "unit": ing.unit}
+                for ing in self.ingredients
+            ]
+        }

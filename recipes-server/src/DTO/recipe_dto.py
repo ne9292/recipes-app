@@ -10,6 +10,7 @@ class RecipeDTO:
     variation_paths: List[str]    # רשימת תמונות מעובדות
     instructions: str
     type: str                     # Dairy / Meat / Parve
+    category: str                 #עוגות- עוגיות/ דגים/ עקרי/ קינוחים
     ingredients: List[IngredientDTO]  # רשימת רכיבים
     user_id: int                  # המזהה של המשתמש שהעלה את המתכון
     prep_time: int
